@@ -32,4 +32,4 @@ L’application crée Database/garage.db au premier lancement. Git exclut la bas
 
 ## Équipe
 
-Belemsaggam Anas et Aafif Hajar, groupe 4IIR3, EMSI.
+Belemsaggam Anas, groupe 4IIR3, EMSI.
