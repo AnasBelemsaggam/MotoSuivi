@@ -1,0 +1,16 @@
+.vs/
+bin/
+obj/
+Application/
+Database/
+*.db*
+*.sqlite*
+*.user
+*.suo
+.env*
+*.pfx
+*.pem
+*.key
+*.log
+*.zip
+/Guide.md

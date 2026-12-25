@@ -1,0 +1,233 @@
+<Window x:Class="MotoSuivi.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="MotoSuivi • Gestion de l’entretien" Width="1220" Height="760" MinWidth="960" MinHeight="580" WindowStartupLocation="CenterScreen" Background="{DynamicResource CanvasColor}" Foreground="{DynamicResource Ink}" FontSize="14" Language="fr-FR">
+ <Window.Resources>
+  <LinearGradientBrush x:Key="Noyer" StartPoint="0,0" EndPoint="1,0.12">
+   <GradientStop Color="#302018" Offset="0"/>
+   <GradientStop Color="#412C20" Offset="0.34"/>
+   <GradientStop Color="#35251C" Offset="0.62"/>
+   <GradientStop Color="#3B271D" Offset="0.83"/>
+   <GradientStop Color="#2F2018" Offset="1"/>
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#925B35"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#DEC5A3"/>
+  <DataTemplate x:Key="TitreGroupe">
+   <Border Background="{DynamicResource Head}" Padding="12,7">
+    <StackPanel Orientation="Horizontal">
+     <TextBlock Foreground="{DynamicResource Ink}" FontWeight="Bold" Text="{Binding Name}"/>
+     <TextBlock Foreground="{DynamicResource Ink}" Margin="12,0" Text="{Binding ItemCount}"/>
+    </StackPanel>
+   </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="PhotoMoto"><Image Source="{Binding Moto.Photo, TargetNullValue={x:Null}}" Width="60" Height="40" Stretch="UniformToFill"/></DataTemplate>
+  <DataTemplate x:Key="EtatMoto">
+   <Border CornerRadius="10" Padding="8,4" HorizontalAlignment="Left">
+    <Border.Style><Style TargetType="Border">
+     <Setter Property="Background" Value="#087863"/>
+     <Style.Triggers>
+      <DataTrigger Binding="{Binding Valeurs[5]}" Value="À prévoir"><Setter Property="Background" Value="#AD5300"/></DataTrigger>
+      <DataTrigger Binding="{Binding Valeurs[5]}" Value="En retard"><Setter Property="Background" Value="#B73047"/></DataTrigger>
+      <DataTrigger Binding="{Binding Valeurs[5]}" Value="À faire"><Setter Property="Background" Value="#B73047"/></DataTrigger>
+     </Style.Triggers>
+    </Style></Border.Style>
+    <TextBlock Text="{Binding Valeurs[5]}" Foreground="White" FontWeight="SemiBold" FontSize="12"/>
+   </Border>
+  </DataTemplate>
+  <Style TargetType="Button">
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="Button">
+     <Border x:Name="Surface" CornerRadius="5" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+      <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.88"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.74"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.5"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+   <Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+   <Setter Property="Background" Value="#79482D"/><Setter Property="Foreground" Value="White"/>
+   <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="16,10"/>
+   <Setter Property="Margin" Value="6,0,0,0"/><Setter Property="Cursor" Value="Hand"/>
+  </Style>
+  <Style TargetType="DataGridColumnHeader">
+   <Setter Property="Background" Value="{DynamicResource Head}"/><Setter Property="Padding" Value="10,12"/>
+   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+  </Style>
+  <Style TargetType="DataGridCell">
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="DataGridCell">
+    <Border Background="{TemplateBinding Background}" Padding="10,0"><ContentPresenter VerticalAlignment="Center"/></Border>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Grid>
+ <DockPanel Background="{DynamicResource CanvasColor}" x:Name="Espace" Visibility="Collapsed">
+  <DockPanel DockPanel.Dock="Left" Background="{StaticResource Noyer}" Width="218">
+   <StackPanel DockPanel.Dock="Top" Margin="22,18,0,12">
+    <TextBlock FontSize="27" FontWeight="Bold" Foreground="White">Moto<Run Foreground="#E2B879">Suivi</Run></TextBlock>
+    <TextBlock Text="CARNET D’ENTRETIEN" Foreground="#DDC6AC" FontSize="11" Margin="0,5"/>
+   </StackPanel>
+   <StackPanel DockPanel.Dock="Bottom" Margin="16,0,16,12">
+    <TextBlock x:Name="Identite" Foreground="#F0CA91" TextTrimming="CharacterEllipsis" Margin="2,6"/>
+
+    <Button Content="Déconnexion" Background="#62422F" Click="Deconnexion" Margin="0"/>
+   </StackPanel>
+   <Button DockPanel.Dock="Bottom" Margin="16,0,16,6" x:Name="Theme" Click="Basculer" Content="☾   Mode sombre" Background="#553823"/>
+   <ListBox x:Name="Menu" Background="Transparent" BorderThickness="0" Margin="10,0" SelectionChanged="Naviguer">
+    <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
+     <Setter Property="Foreground" Value="#FAEDDA"/><Setter Property="Cursor" Value="Hand"/>
+     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+      <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="12,10" Margin="0,2"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="{TemplateBinding Tag}" VerticalAlignment="Center" Width="25"/><ContentPresenter/></StackPanel></Border>
+     </ControlTemplate></Setter.Value></Setter>
+     <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#553823"/></Trigger>
+      <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#925B35"/><Setter Property="Foreground" Value="White"/></Trigger>
+     </Style.Triggers>
+    </Style></ListBox.ItemContainerStyle>
+    <ListBoxItem Tag="&#xE80F;">Tableau de bord</ListBoxItem>
+    <ListBoxItem Tag="&#xE804;">Motos</ListBoxItem>
+    <ListBoxItem Tag="&#xE716;">Propriétaires</ListBoxItem>
+    <ListBoxItem Tag="&#xE90F;">Entretiens</ListBoxItem>
+    <ListBoxItem Tag="&#xE81C;">Historique</ListBoxItem>
+    <ListBoxItem Tag="&#xEA8F;">Alertes</ListBoxItem>
+    <ListBoxItem Tag="&#xE9D2;">Statistiques</ListBoxItem>
+   </ListBox>
+  </DockPanel>
+  <DockPanel Margin="26">
+   <DockPanel DockPanel.Dock="Top" Margin="0,0,0,22">
+    <Button DockPanel.Dock="Right" x:Name="Cloche" Background="#62422F" Click="Notifications" ToolTip="Centre de notifications">
+     <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEA8F;" VerticalAlignment="Center"/><TextBlock x:Name="NonLus" Margin="7,0,0,0"/></StackPanel>
+    </Button>
+    <Button x:Name="Ajout" DockPanel.Dock="Right" Click="Ajouter"/>
+    <TextBlock DockPanel.Dock="Right" x:Name="Succes" VerticalAlignment="Center" Foreground="{DynamicResource AccentTexte}" FontWeight="SemiBold" Margin="8,0"/>
+    <TextBlock x:Name="Titre" TextTrimming="CharacterEllipsis" FontSize="27" FontWeight="SemiBold"/>
+   </DockPanel>
+   <UniformGrid DockPanel.Dock="Top" Columns="4" x:Name="Cartes" Margin="0,0,0,22">
+    <Border Background="{DynamicResource Panel}" BorderBrush="#AC6C40" BorderThickness="0,4,0,0" CornerRadius="9" Padding="14" Margin="0,0,8,0">
+     <StackPanel><TextBlock Text="Motos" Foreground="{DynamicResource Muted}"/><Viewbox Height="34" StretchDirection="DownOnly" HorizontalAlignment="Left"><TextBlock x:Name="Valeur0" FontSize="25" FontWeight="Bold"/></Viewbox></StackPanel>
+    </Border>
+    <Border Background="{DynamicResource Panel}" BorderBrush="#C49A58" BorderThickness="0,4,0,0" CornerRadius="9" Padding="14" Margin="0,0,8,0">
+     <StackPanel><TextBlock x:Name="Indicateur" Text="Propriétaires" Foreground="{DynamicResource Muted}"/><Viewbox Height="34" StretchDirection="DownOnly" HorizontalAlignment="Left"><TextBlock x:Name="Valeur1" FontSize="25" FontWeight="Bold"/></Viewbox></StackPanel>
+    </Border>
+    <Border Background="{DynamicResource Panel}" BorderBrush="#F08143" BorderThickness="0,4,0,0" CornerRadius="9" Padding="14" Margin="0,0,8,0">
+     <StackPanel><TextBlock Text="À faire ou en retard" Foreground="{DynamicResource Muted}"/><Viewbox Height="34" StretchDirection="DownOnly" HorizontalAlignment="Left"><TextBlock x:Name="Valeur2" FontSize="25" FontWeight="Bold"/></Viewbox></StackPanel>
+    </Border>
+    <Border Background="{DynamicResource Panel}" BorderBrush="#916144" BorderThickness="0,4,0,0" CornerRadius="9" Padding="14" Margin="0,0,8,0">
+     <StackPanel><TextBlock Text="Dépenses (DH)" Foreground="{DynamicResource Muted}"/><Viewbox Height="34" StretchDirection="DownOnly" HorizontalAlignment="Left"><TextBlock x:Name="Valeur3" FontSize="25" FontWeight="Bold"/></Viewbox></StackPanel>
+    </Border>
+   </UniformGrid>
+   <Expander DockPanel.Dock="Top" x:Name="Activite" Header="Activité du garage" Foreground="{DynamicResource Ink}" Margin="0,0,0,12">
+    <UniformGrid Columns="2" Margin="0,7,0,0">
+     <Border Background="{DynamicResource Panel}" Padding="12" CornerRadius="8" Margin="0,0,6,0">
+      <DockPanel>
+       <TextBlock DockPanel.Dock="Top" Text="Dépenses sur six mois · DH" FontWeight="SemiBold"/>
+       <UniformGrid Rows="1" x:Name="MiniChart" Height="94"/>
+      </DockPanel>
+     </Border>
+     <Border Background="{DynamicResource Panel}" Padding="12" CornerRadius="8" Margin="6,0,0,0">
+      <StackPanel><TextBlock Text="Dernières interventions" FontWeight="SemiBold" Margin="0,0,0,6"/>
+       <StackPanel x:Name="Recents"/>
+      </StackPanel>
+     </Border>
+    </UniformGrid>
+   </Expander>
+   <TextBlock DockPanel.Dock="Top" x:Name="Info" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,0,0,14"/>
+   <WrapPanel DockPanel.Dock="Top" x:Name="FiltresAdmin" Visibility="Collapsed" Margin="0,0,0,10"/>
+   <WrapPanel DockPanel.Dock="Top" x:Name="ActionsAdmin" Visibility="Collapsed" Margin="0,0,0,10">
+    <Button x:Name="VoirParc" Click="ParcUtilisateur" Content="Voir les motos"/>
+    <Button x:Name="ChangerEtat" Click="EtatUtilisateur" Content="Désactiver" Background="#62422F"/>
+    <Button x:Name="ChangerSecret" Click="ResetUtilisateur" Content="Réinitialiser le mot de passe" Background="#62422F"/>
+    <Button x:Name="LierCompte" Click="LierUtilisateur" Content="Associer un compte"/>
+   </WrapPanel>
+   <DockPanel x:Name="Outils" DockPanel.Dock="Top" Margin="0,0,0,16">
+    <Button DockPanel.Dock="Right" x:Name="Retrait" Content="Supprimer" Background="#963B42" Click="Supprimer"/>
+    <Button DockPanel.Dock="Right" x:Name="Edition" Content="Modifier" Background="#62422F" Click="Modifier"/>
+    <Button DockPanel.Dock="Right" x:Name="Fait" Content="✓  Marquer comme fait" Click="Terminer"/>
+    <Button DockPanel.Dock="Right" x:Name="ReleveKm" Content="Mettre à jour les km" Click="Kilometrage"/>
+    <Button DockPanel.Dock="Right" x:Name="AnnulerPlan" Content="Annuler le plan" Background="#963B42" Click="RetirerPlan" Visibility="Collapsed"/>
+    <Button DockPanel.Dock="Right" x:Name="Profil" Content="Voir la fiche" Click="VoirProfil"/>
+    <TextBlock DockPanel.Dock="Left" Text="Rechercher" VerticalAlignment="Center" Margin="0,0,12,0"/>
+    <TextBox x:Name="Recherche" Padding="8" BorderBrush="#BFA88B" TextChanged="Filtrer"/>
+   </DockPanel>
+   <TextBlock DockPanel.Dock="Bottom" x:Name="Bilan" Margin="0,14,0,0" FontWeight="SemiBold"/>
+   <Grid>
+   <Border x:Name="Prochains" Visibility="Collapsed" Padding="12" CornerRadius="9" Background="{DynamicResource Panel}" Margin="0,0,0,12">
+    <DockPanel>
+     <DockPanel DockPanel.Dock="Top">
+      <TextBlock Text="Prochains entretiens" FontWeight="SemiBold" FontSize="17" VerticalAlignment="Center"/>
+      <ComboBox x:Name="MotoAgenda" HorizontalAlignment="Right" MinWidth="240" Padding="6" SelectionChanged="ChoisirAgenda"/>
+     </DockPanel>
+     <ScrollViewer x:Name="ScrollAgenda" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0">
+      <StackPanel x:Name="LignesAgenda"/>
+     </ScrollViewer>
+    </DockPanel>
+   </Border>
+    <ScrollViewer x:Name="Personnel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+     <StackPanel x:Name="Contenu" Margin="0,0,8,0"/>
+    </ScrollViewer>
+    <ScrollViewer x:Name="Rapport" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+     <StackPanel>
+      <DockPanel Margin="0,0,0,12">
+       <ComboBox DockPanel.Dock="Right" x:Name="Annee" MinWidth="110" Padding="6" SelectionChanged="Periode"/>
+       <TextBlock Text="Dépenses mensuelles" FontSize="19" FontWeight="SemiBold"/>
+      </DockPanel>
+      <TextBlock x:Name="Resume" TextWrapping="Wrap" Margin="0,0,0,12"/>
+      <Border CornerRadius="10" Padding="14" Background="{DynamicResource Panel}">
+       <UniformGrid Rows="1" x:Name="Mois" Height="140"/>
+      </Border>
+      <TextBlock Text="Comparaison des motos" FontSize="19" FontWeight="SemiBold" Margin="0,18,0,10"/>
+      <StackPanel x:Name="Comparaison"/>
+     </StackPanel>
+    </ScrollViewer>
+    <DataGrid x:Name="Table" Background="{DynamicResource Panel}" RowBackground="{DynamicResource Panel}" Foreground="{DynamicResource Ink}" IsReadOnly="True" SelectionMode="Single" HeadersVisibility="Column" GridLinesVisibility="None" BorderThickness="0" MinRowHeight="44" AlternatingRowBackground="{DynamicResource CanvasColor}" AutoGenerateColumns="False" MouseDoubleClick="DoubleClic" SelectionChanged="Selection"/>
+    <TextBlock x:Name="Vide" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+   </Grid>
+  </DockPanel>
+ </DockPanel>
+ <Grid x:Name="Acces" Background="{StaticResource Noyer}">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Center"><Border Width="418" Padding="32,24" CornerRadius="16" Background="#FFFCF6" VerticalAlignment="Center">
+   <StackPanel TextElement.Foreground="#30231B">
+    <TextBlock FontSize="26" FontWeight="Bold">Moto<Run Foreground="#925B35">Suivi</Run></TextBlock>
+    <TextBlock x:Name="Entete" FontSize="21" FontWeight="SemiBold" Margin="0,16,0,4"/>
+    <TextBlock x:Name="Aide" TextWrapping="Wrap" Foreground="#6C5646" Margin="0,0,0,12"/>
+    <ComboBox x:Name="Affectation" Visibility="Collapsed" Padding="6" Margin="0,0,0,8"/>
+    <UniformGrid Columns="2" x:Name="Coordonnees" Visibility="Collapsed">
+     <StackPanel Margin="0,0,5,0"><TextBlock Text="Prénom"/><TextBox x:Name="PrenomNouveau" MaxLength="40" Padding="8" Margin="0,4,0,10"/></StackPanel>
+     <StackPanel Margin="5,0,0,0"><TextBlock Text="Nom"/><TextBox x:Name="NomNouveau" MaxLength="40" Padding="8" Margin="0,4,0,10"/></StackPanel>
+    </UniformGrid>
+    <TextBlock x:Name="LibelleLogin" Text="Identifiant"/>
+    <TextBox x:Name="NomCompte" MaxLength="40" Padding="8" Margin="0,4,0,10"/>
+    <TextBlock Text="Mot de passe"/>
+    <PasswordBox x:Name="Secret" MaxLength="256" Padding="8" Margin="0,4,0,10"/>
+    <StackPanel x:Name="Verification">
+     <TextBlock Text="Confirmer le mot de passe"/>
+     <PasswordBox x:Name="Confirmation" MaxLength="256" Padding="8" Margin="0,4,0,10"/>
+    </StackPanel>
+    <TextBlock x:Name="ErreurCompte" TextWrapping="Wrap" Foreground="#AD2437" Margin="0,0,0,6"/>
+    <Button x:Name="ValiderAcces" Click="ValiderConnexion" IsDefault="True" Margin="0"/>
+    <Button x:Name="Inscription" Content="Pas encore de compte ?  Créer un compte" Click="InscriptionLibre" Background="#FFFCF6" Foreground="#79482D" Margin="0,6,0,0"/>
+    <Button x:Name="Retour" Click="AnnulerCompte" Background="#62422F" Content="Annuler" Margin="0,6,0,0"/>
+   </StackPanel>
+  </Border></ScrollViewer>
+ </Grid>
+ <Grid x:Name="PointKm" Visibility="Collapsed" Background="{StaticResource Noyer}">
+  <Border MaxWidth="720" MaxHeight="680" Margin="32" Padding="26" CornerRadius="16" VerticalAlignment="Center" Background="#F5F0E8">
+   <DockPanel TextElement.Foreground="#30231B">
+    <StackPanel DockPanel.Dock="Top">
+     <TextBlock x:Name="JourKm" FontWeight="SemiBold" Foreground="#925B35"/>
+     <TextBlock Text="Quel est le kilométrage aujourd’hui ?" FontSize="24" FontWeight="SemiBold" Margin="0,7,0,5"/>
+     <TextBlock Text="Saisissez le total affiché au compteur de chaque moto. Si vous n’avez pas roulé, gardez la valeur proposée." TextWrapping="Wrap" Margin="0,0,0,14"/>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom">
+     <TextBlock x:Name="ErreurKm" Foreground="#AB243B" TextWrapping="Wrap" Margin="0,6"/>
+     <DockPanel>
+      <Button DockPanel.Dock="Left" Content="Déconnexion" Click="Deconnexion" Background="#62422F" Margin="0,0,6,0"/>
+      <Button x:Name="ConfirmerKm" Content="Confirmer et vérifier les entretiens" Click="ValiderReleves" IsDefault="True"/>
+     </DockPanel>
+    </StackPanel>
+    <ScrollViewer x:Name="DefilementKm" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="ListeKm"/></ScrollViewer>
+   </DockPanel>
+  </Border>
+ </Grid>
+ </Grid>
+</Window>

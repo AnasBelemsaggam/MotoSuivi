@@ -1,0 +1,11 @@
+{
+  "version": "0.2.0",
+  "configurations": [{
+    "name": "MotoSuivi (WPF)",
+    "type": "coreclr",
+    "request": "launch",
+    "preLaunchTask": "Build MotoSuivi",
+    "program": "${workspaceFolder}/bin/Debug/net11.0-windows/MotoSuivi.dll",
+    "cwd": "${workspaceFolder}"
+  }]
+}
